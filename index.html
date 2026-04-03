@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>甜蜜互动挑战游戏</title>
+  <style>
+    :root {
+      --bg-1: #fff7fb;
+      --bg-2: #ffeef5;
+      --bg-3: #ffdce9;
+      --card: rgba(255,255,255,.74);
+      --card-strong: rgba(255,255,255,.9);
+      --line: rgba(224, 128, 167, .22);
+      --text: #5f4452;
+      --muted: #8d6d7b;
+      --accent: #ea6b9d;
+      --accent-2: #f5a9c6;
+      --accent-3: #c45b84;
+      --gold: #f3b64f;
+      --good: #49a67a;
+      --warn: #cc8b5d;
+      --shadow: 0 16px 40px rgba(218, 126, 165, .18);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255, 194, 217, .55), transparent 22%),
+        radial-gradient(circle at 90% 18%, rgba(255, 221, 233, .9), transparent 22%),
+        radial-gradient(circle at 82% 88%, rgba(255, 195, 218, .45), transparent 18%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2) 48%, var(--bg-3));
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      filter: blur(10px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      top: -80px;
+      left: -50px;
+    }
+
+    body::after {
+      right: -60px;
+      bottom: -80px;
+    }
+
+    .float-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .float-hearts span {
+      position: absolute;
+      color: rgba(234, 107, 157, .18);
+      font-size: 24px;
+      animation: drift ease-in-out infinite;
+    }
+
+    .float-hearts span:nth-child(1) { top: 8%; left: 8%; animation-duration: 8s; }
+    .float-hearts span:nth-child(2) { top: 20%; right: 10%; animation-duration: 10s; }
+    .float-hearts span:nth-child(3) { bottom: 18%; left: 14%; animation-duration: 9s; }
+    .float-hearts span:nth-child(4) { bottom: 12%; right: 12%; animation-duration: 11s; }
+    .float-hearts span:nth-child(5) { top: 52%; left: 50%; animation-duration: 7.5s; }
+
+    @keyframes drift {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      50% { transform: translateY(-16px) scale(1.08) rotate(6deg); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1240px, calc(100% - 26px));
+      margin: 18px auto 36px;
+      display: grid;
+      grid-template-columns: 1.18fr .82fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
+
+    .left,
+    .right {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hero {
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: -36px;
+      right: -36px;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(255,255,255,.54), transparent 62%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(234, 107, 157, .16);
+      color: var(--accent-3);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .4px;
+    }
+
+    h1 {
+      margin: 16px 0 10px;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.12;
+      color: #694655;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 760px;
+      line-height: 1.8;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .setup {
+      padding: 24px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 22px;
+      color: #6a4857;
+    }
+
+        .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 14px;
+      color: #795a68;
+      font-weight: 700;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid rgba(218, 132, 170, .2);
+      background: rgba(255,255,255,.78);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: .22s ease;
+    }
+
+    .field input:focus {
+      border-color: rgba(234, 107, 157, .4);
+      box-shadow: 0 0 0 4px rgba(234, 107, 157, .1);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+      font-family: inherit;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      padding: 14px 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 12px 28px rgba(234, 107, 157, .28);
+    }
+
+    .btn-soft {
+      padding: 13px 18px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.72);
+      color: #7c5c69;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid rgba(218, 132, 170, .18);
+    }
+
+    .game-panel {
+      padding: 24px;
+    }
+
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .mini-card {
+      background: var(--card-strong);
+      border: 1px solid rgba(218, 132, 170, .16);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .mini-card .k {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .mini-card .v {
+      font-size: 22px;
+      font-weight: 800;
+      color: #6b4858;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .step {
+      padding: 12px 10px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.66);
+      border: 1px solid rgba(218, 132, 170, .14);
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .step.active {
+      background: linear-gradient(135deg, rgba(234,107,157,.16), rgba(245,169,198,.24));
+      color: #7a4d61;
+      border-color: rgba(234, 107, 157, .28);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
+    }
+
+    .step.done {
+      background: rgba(255,255,255,.85);
+      color: var(--good);
+      border-color: rgba(73, 166, 122, .22);
+    }
+
+    .guide-box {
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255,255,255,.86), rgba(255,255,255,.66));
+      border: 1px solid rgba(218, 132, 170, .16);
+      margin-bottom: 18px;
+    }
+
+    .guide-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(234,107,157,.1);
+      color: var(--accent-3);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .guide-title {
+      font-size: 23px;
+      font-weight: 800;
+      color: #694656;
+      margin-bottom: 8px;
+    }
+
+    .guide-text {
+      line-height: 1.8;
+      color: var(--muted);
+      font-size: 15px;
+      min-height: 52px;
+    }
+
+    .play-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .player-box,
+    .card-box,
+    .result-box,
+    .side-box,
+    .log-box {
+      background: rgba(255,255,255,.76);
+      border: 1px solid rgba(218,132,170,.14);
+      border-radius: 22px;
+      padding: 18px;
+    }
+
+    .player-box h3,
+    .card-box h3,
+    .result-box h3,
+    .side-box h3,
+    .log-box h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      color: #6f4c5b;
+    }
+
+    .dice-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .dice {
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #fff, #fff5f9);
+      border: 1px solid rgba(218,132,170,.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--accent-3);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+    }
+
+    .name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #6c4958;
+      margin-bottom: 6px;
+    }
+
+        .leader-badge {
+      display: inline-flex;
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(243,182,79,.16);
+      color: #a76d13;
+      border: 1px solid rgba(243,182,79,.24);
+    }
+
+    .card-content {
+      min-height: 120px;
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255,248,252,.9), rgba(255,255,255,.72));
+      border: 1px dashed rgba(218,132,170,.28);
+      line-height: 1.8;
+      color: #71505f;
+      font-size: 15px;
+    }
+
+    .card-type {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(234,107,157,.1);
+      color: var(--accent-3);
+    }
+
+    .result-actions,
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(255,255,255,.8);
+      border: 1px solid rgba(218,132,170,.16);
+      color: #7a5c68;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pulse-meter {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .bar {
+      height: 12px;
+      background: rgba(233, 196, 211, .45);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #f5a9c6, #ea6b9d);
+      transition: width .25s ease;
+    }
+
+    .trigger-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .trigger-item {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.8);
+      border: 1px solid rgba(218,132,170,.14);
+      font-size: 13px;
+      color: #7a5d68;
+    }
+
+    .trigger-item.active {
+      border-color: rgba(243,182,79,.32);
+      background: rgba(255, 247, 227, .8);
+      color: #9a6a18;
+    }
+
+    .log-box {
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .log-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(218,132,170,.12);
+      font-size: 13px;
+      line-height: 1.7;
+      color: #785965;
+    }
+
+    .empty-tip {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+        .center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    @media (max-width: 1080px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .status-row,
+      .grid-3,
+      .stepper,
+      .play-area {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        width: min(100%, calc(100% - 16px));
+        margin: 10px auto 24px;
+      }
+
+      .hero,
+      .setup,
+      .game-panel,
+      .side-box,
+      .log-box {
+        padding: 18px;
+      }
+
+      .grid-2,
+      .grid-3,
+      .status-row,
+      .stepper,
+      .play-area {
+        grid-template-columns: 1fr;
+      }
+
+      .dice {
+        width: 68px;
+        height: 68px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="float-hearts" aria-hidden="true">
+    <span>♥</span>
+    <span>✦</span>
+    <span>♥</span>
+    <span>✦</span>
+    <span>♥</span>
+  </div>
+
+  <div class="app">
+    <section class="left">
+      <div class="panel hero">
+        <div class="eyebrow">✨ Guided HTML Game</div>
+        <h1>甜蜜互动挑战游戏</h1>
+        <p>
+          这个版本已经把规则流程完整做成网页：开始设置、掷骰决定主导者、抽取挑战、抽取特殊事件、成功/失败判定、惩罚抽取、阶段触发、回合推进与日志记录全部实现。
+          你只需要把下方代码里的卡牌数组内容替换成你自己的文字，就能直接使用。
+        </p>
+      </div>
+
+      <div class="panel setup">
+        <div class="section-title">
+          <h2>开始设置</h2>
+          
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="playerA">玩家A名称</label>
+            <input id="playerA" type="text" value="玩家A" />
+          </div>
+          <div class="field">
+            <label for="playerB">玩家B名称</label>
+            <input id="playerB" type="text" value="玩家B" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="field">
+            <label for="roundCount">总回合数</label>
+            <input id="roundCount" type="number" min="1" max="20" value="7" />
+          </div>
+          <div class="field">
+            <label for="safeWord">安全词/暂停词</label>
+            <input id="safeWord" type="text" value="暂停" />
+          </div>
+          <div class="field">
+            <label for="themeName">主题名称</label>
+            <input id="themeName" type="text" value="甜蜜互动夜" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" id="startBtn">开始游戏</button>
+          <button class="btn-soft" id="resetBtn">重置当前进度</button>
+        </div>
+        
+      </div>
+
+      <div class="panel game-panel">
+        <div class="section-title">
+          <h2>游戏主流程</h2>
+          <div id="themePreview">主题：甜蜜互动夜</div>
+        </div>
+
+        <div class="status-row">
+          <div class="mini-card">
+            <div class="k">当前回合</div>
+            <div class="v" id="roundDisplay">0 / 0</div>
+          </div>
+          <div class="mini-card">
+            <div class="k">当前阶段</div>
+            <div class="v" id="phaseDisplay">未开始</div>
+          </div>
+          <div class="mini-card">
+            <div class="k">主导者</div>
+            <div class="v" id="leaderDisplay">待定</div>
+          </div>
+          <div class="mini-card">
+            <div class="k">安全词</div>
+            <div class="v" id="safeWordDisplay">暂停</div>
+          </div>
+        </div>
+
+        <div class="stepper" id="stepper">
+          <div class="step" data-step="0">① 掷骰决定主导</div>
+          <div class="step" data-step="1">② 抽取挑战卡</div>
+          <div class="step" data-step="2">③ 抽取特殊事件</div>
+          <div class="step" data-step="3">④ 判定成功/失败</div>
+          <div class="step" data-step="4">⑤ 进入下一回合</div>
+        </div>
+
+        <div class="guide-box">
+          <div class="guide-tag">NEXT STEP</div>
+          <div class="guide-title" id="guideTitle">请先点击“开始游戏”</div>
+          <div class="guide-text" id="guideText">游戏开始后，页面会逐步告诉玩家下一步该做什么，不需要再翻规则。</div>
+          <div class="stage-actions" id="mainActions">
+            <button class="btn-primary" id="rollBtn" disabled>掷骰子</button>
+            <button class="btn-primary" id="drawChallengeBtn" disabled>抽挑战卡</button>
+            <button class="btn-primary" id="drawEventBtn" disabled>抽特殊事件</button>
+            <button class="btn-soft" id="successBtn" disabled>挑战成功</button>
+            <button class="btn-soft" id="failBtn" disabled>挑战失败</button>
+            <button class="btn-primary" id="drawPunishmentBtn" disabled>抽惩罚卡</button>
+            <button class="btn-primary" id="nextRoundBtn" disabled>下一回合</button>
+          </div>
+        </div>
+
+        <div class="play-area">
+          <div class="player-box">
+            <h3>掷骰结果</h3>
+            <div class="dice-wrap">
+              <div>
+                <div class="name" id="playerAName">玩家A</div>
+                <div class="dice" id="diceA">-</div>
+                
+              </div>
+              <div>
+                <div class="name" id="playerBName">玩家B</div>
+                <div class="dice" id="diceB">-</div>
+                
+              </div>
+            </div>
+            <div class="leader-badge" id="leaderBadge">主导者：待定</div>
+          </div>
+
+          <div class="result-box">
+            <h3>本轮结果</h3>
+            <div id="roundResultText" class="empty-tip">还没有进入结果判定。完成挑战与特殊事件后，在这里点击成功或失败即可。</div>
+            <div class="result-actions">
+              <button class="btn-soft" id="manualTriggerBtn" disabled>查看本轮阶段触发</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="play-area">
+          <div class="card-box">
+            <h3>挑战卡</h3>
+            <div class="card-content" id="challengeCardBox">
+              <div class="card-type">挑战内容</div>
+              <div id="challengeText">【待抽取】这里会显示你稍后填入的挑战卡内容。</div>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <h3>特殊事件卡</h3>
+            <div class="card-content" id="eventCardBox">
+              <div class="card-type">事件内容</div>
+              <div id="eventText">【待抽取】这里会显示你稍后填入的特殊事件内容。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="play-area">
+          <div class="card-box">
+            <h3>惩罚卡</h3>
+            <div class="card-content" id="punishmentCardBox">
+              <div class="card-type">惩罚内容</div>
+              <div id="punishmentText">【若失败后抽取】这里会显示你稍后填入的惩罚卡内容。</div>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <h3>奖励 / 阶段提示</h3>
+            <div class="card-content">
+              <div class="card-type">奖励与触发</div>
+              <div id="rewardText">完成挑战成功后，这里会显示奖励提示。达到关键节点时，也会在这里提醒触发内容。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="right">
+      <div class="panel side-box">
+        <div class="section-title">
+          <h2>状态面板</h2>
+          
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <div class="pill">玩家A 累积值：<span id="scoreA">0</span></div>
+          <div class="pill">玩家B 累积值：<span id="scoreB">0</span></div>
+        </div>
+
+        <div class="pulse-meter">
+          <strong>整体推进进度</strong>
+          <span id="progressLabel">0%</span>
+        </div>
+        <div class="bar"><span id="progressBar"></span></div>
+
+        <div class="pulse-meter" style="margin-top:18px;">
+          <strong>阶段累计进度</strong>
+          <span id="meterLabel">0 / 9</span>
+        </div>
+        <div class="bar"><span id="meterBar"></span></div>
+
+        <div class="trigger-list" id="triggerList">
+          <div class="trigger-item" data-trigger="3">达到 3 点：触发第一阶段提示</div>
+          <div class="trigger-item" data-trigger="6">达到 6 点：触发第二阶段提示</div>
+          <div class="trigger-item" data-trigger="9">达到 9 点：触发终局提示</div>
+        </div>
+
+        
+      </div>
+
+      <div class="panel side-box">
+        <div class="section-title">
+          <h2>第3/6回合额外触发</h2>
+          
+        </div>
+        <div id="extraTriggerBox" class="empty-tip">
+          当完成第 3 回合和第 6 回合时，系统会自动在这里抽取一条额外提示，并写入日志。
+        </div>
+      </div>
+
+      <div class="panel log-box">
+        <div class="section-title">
+          <h2>流程日志</h2>
+          
+        </div>
+        <div class="log-list" id="logList">
+          <div class="log-item">欢迎使用。开始游戏后，这里会按顺序记录每一步的提示和结果。</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ==============================
+    // 这里填卡牌内容：你后面直接替换文字即可
+    // ==============================
+    const CHALLENGE_CARDS = [
+      "用舌头在对方胸口或脖子轻轻写“我爱你”，一边写一边温柔亲吻，结束后深吻15秒",
+      "只用嘴巴和舌头脱掉对方任意一件衣服，每脱一件说“我好喜欢你”",
+      "角色扮演：贴着耳朵用最性感温柔的声音说8-10句甜蜜情欲话（扮演“霸道又温柔的恋人”），全程深情对视",
+      "双手抱头坐好/躺好，让对方亲吻抚摸全身2分钟，你轻轻说“我好享受被你这样爱”",
+      "角色扮演：30秒热恋情侣在浪漫酒店，用温柔又热情的语言+动作互相诱惑对方",
+      "只用大腿或胸部轻轻摩擦对方敏感部位，把对方带到高潮边缘1次，每次说“我想让你更舒服”",
+      "角色扮演：双手放身后，用嘴巴温柔服务对方指定部位30-60秒（扮演“贴心想取悦对方的恋人”），中间抬头说情话",
+      "角色扮演：2分钟扮演深爱对方的“贴心仆人/恋人”，用亲吻、摩擦和温柔动作服侍对方，同时说甜蜜情话",
+      "只用身体摩擦（不插入），让对方高潮边缘1次，全程保持深吻、互相抚摸和说爱语",
+      "镜像挑战：与对方完全镜像的动作2分钟"
+    ];
+
+    const PUNISHMENT_CARDS = [
+      "被对方温柔压住或抱住，任由亲吻抚摸全身2分钟，说“我是你的，好爱你”",
+      "详细说出“你现在最想被对方怎么爱”的3个愿望，每句带甜蜜情话",
+      "跪坐在对方面前，亲吻对方喜欢的地方，一边亲一边温柔表达爱意",
+      "双手抱头坐好，让对方温柔抚摸全身，边被摸边说“被你这样摸好敏感，我好喜欢”",
+      "主动贴紧对方，亲吻脖子和胸口，同时说甜蜜情欲话",
+      "被对方温柔带到高潮边缘3次，每次看着眼睛说“宝贝，我快忍不住了，好爱你”",
+      "以舒适又略带暴露的姿势在对方面前自慰，边做边温柔描述感觉，最后说“我好爱在你面前这样”。",
+      "角色扮演：接下来5分钟听从对方温柔指令（扮演“被宠爱的乖恋人”），配合动作并不断说情话",
+      "被对方从身后温柔抱住，一边被抚摸一边说5句又甜又刺激的情话（必须带“我爱你”）",
+      "剩下所有轮次你都特别宠对方（或被对方宠），随时亲吻爱抚，直到双方尽兴"
+    ];
+
+    const EVENT_CARDS = [
+	"本轮挑战时间增加1分钟，主导者全程温柔亲吻你脖子或胸口。",
+         "下一轮由对方主导，但你可随时要求一个温柔的吻。",
+         "双方互相用手温柔抚摸对方全身2分钟，必须深情对视。",
+         "双方轮流说5句最甜的情话，说完后亲吻30秒。",
+         "主导者选择对方身上一个部位，全程重点温柔爱抚（亲吻+触摸）。",
+         "双方停下来紧紧相拥接吻1分钟，只许说爱语。",
+         "被挑战者提出一个今晚想被做的甜蜜愿望，对方必须温柔完成。",
+         "轮流用呼气（热）和嘴唇（凉）在对方敏感部位交替刺激30秒。",
+          "手牵手面对面，各自说一段“为什么我这么爱你”。",
+          "本轮结束后直接进入5分钟只许亲吻和温柔摩擦的前戏。",
+         "【角色扮演】镜子前，让对方看着你的眼睛说3句最性感又甜蜜的情话。",
+           "相拥，鼻子贴鼻子同步深呼吸30秒，然后深吻。",
+           "主导者用双手温柔按摩对方背部、腰部、大腿内侧各1分钟。",
+           "【角色扮演】变成“新婚夫妻”，用老公/老婆、宝贝称呼亲吻爱抚1分钟。",
+           "对方慢慢探索你身上3个最敏感部位，你实时反馈“好舒服”。",
+            "手放在对方心脏位置感受心跳30秒，然后亲吻对方胸口。",
+            "双方各说一个想被做的浪漫动作，然后轮流满足对方。",
+            "用最慢最温柔的速度亲吻对方全身，每次10秒一处。",
+            "爱语接力：一方说一句甜蜜情话，另一方立刻接一句更甜的，连续5句后深吻。",
+            "【角色扮演】直接进入10分钟纯浪漫模式（只拥抱、亲吻、温柔抚摸、说情话）。"
+    ];
+
+    const REWARD_TEXTS = [
+"成功奖励：对方必须温柔亲吻你指定部位30-45秒，并说3句甜蜜情话。",
+      "成功奖励：双方深情湿吻30秒，并互相赞美对方刚才的表现。",
+      "成功奖励：本轮主导者要额外温柔爱抚你最喜欢的部位。"
+    ];
+
+    const STAGE_TRIGGER_TEXTS = {
+ 3: "激情值达到3点！双方强制深吻 + 全身温柔爱抚30秒",
+      6: "激情值达到6点！下一轮挑战时间延长1分钟 或 边缘次数+1",
+      9: "激情值达到9点！终极缠绵触发 —— 直接进入10分钟纯浪漫模式"
+    };
+
+    const EXTRA_ROUND_TRIGGERS = [
+"第3/6回合特别加成：双方额外互相温柔爱抚对方最敏感部位45秒",
+      "第3/6回合特别加成：本轮可额外指定一个甜蜜动作",
+      "第3/6回合特别加成：高潮边缘大礼包 —— 额外被带到边缘2次"
+    ];
+
+    // ==============================
+    // DOM
+    // ==============================
+    const playerAInput = document.getElementById('playerA');
+    const playerBInput = document.getElementById('playerB');
+    const roundCountInput = document.getElementById('roundCount');
+    const safeWordInput = document.getElementById('safeWord');
+    const themeNameInput = document.getElementById('themeName');
+
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const rollBtn = document.getElementById('rollBtn');
+    const drawChallengeBtn = document.getElementById('drawChallengeBtn');
+    const drawEventBtn = document.getElementById('drawEventBtn');
+    const successBtn = document.getElementById('successBtn');
+    const failBtn = document.getElementById('failBtn');
+    const drawPunishmentBtn = document.getElementById('drawPunishmentBtn');
+    const nextRoundBtn = document.getElementById('nextRoundBtn');
+    const manualTriggerBtn = document.getElementById('manualTriggerBtn');
+
+    const playerAName = document.getElementById('playerAName');
+    const playerBName = document.getElementById('playerBName');
+    const diceA = document.getElementById('diceA');
+    const diceB = document.getElementById('diceB');
+    const leaderBadge = document.getElementById('leaderBadge');
+    const roundDisplay = document.getElementById('roundDisplay');
+    const phaseDisplay = document.getElementById('phaseDisplay');
+    const leaderDisplay = document.getElementById('leaderDisplay');
+    const safeWordDisplay = document.getElementById('safeWordDisplay');
+    const themePreview = document.getElementById('themePreview');
+
+    const guideTitle = document.getElementById('guideTitle');
+    const guideText = document.getElementById('guideText');
+    const stepper = document.getElementById('stepper');
+
+    const challengeText = document.getElementById('challengeText');
+    const eventText = document.getElementById('eventText');
+    const punishmentText = document.getElementById('punishmentText');
+    const rewardText = document.getElementById('rewardText');
+    const roundResultText = document.getElementById('roundResultText');
+    const extraTriggerBox = document.getElementById('extraTriggerBox');
+
+    const scoreAEl = document.getElementById('scoreA');
+    const scoreBEl = document.getElementById('scoreB');
+    const meterLabel = document.getElementById('meterLabel');
+    const meterBar = document.getElementById('meterBar');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressBar = document.getElementById('progressBar');
+    const logList = document.getElementById('logList');
+    const triggerList = document.getElementById('triggerList');
+
+    // ==============================
+    // 游戏状态
+    // ==============================
+    const PHASES = {
+      IDLE: '未开始',
+      ROLL: '掷骰阶段',
+      CHALLENGE: '挑战阶段',
+      EVENT: '事件阶段',
+      RESULT: '结果判定',
+      PUNISHMENT: '惩罚阶段',
+      NEXT: '回合结束'
+    };
+
+    let state = {};
+
+    function createInitialState() {
+      return {
+        started: false,
+        totalRounds: 7,
+        currentRound: 0,
+        phase: PHASES.IDLE,
+        players: {
+          A: { name: '玩家A', score: 0 },
+          B: { name: '玩家B', score: 0 }
+        },
+        safeWord: '暂停',
+        theme: '甜蜜互动夜',
+        dice: { A: null, B: null },
+        leader: null,
+        lastChallenge: null,
+        lastEvent: null,
+        lastPunishment: null,
+        usedChallenges: [],
+        usedEvents: [],
+        usedPunishments: [],
+        triggeredMilestones: [],
+        logs: []
+      };
+    }
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickUnique(arr, usedPool) {
+      if (!arr.length) return '【未填写内容】';
+      if (usedPool.length >= arr.length) usedPool.length = 0;
+
+      let index;
+      do {
+        index = randomInt(0, arr.length - 1);
+      } while (usedPool.includes(index) && usedPool.length < arr.length);
+
+      usedPool.push(index);
+      return arr[index];
+    }
+
+    function getCombinedScore() {
+      return state.players.A.score + state.players.B.score;
+    }
+
+    function setStep(activeIndex) {
+      [...stepper.querySelectorAll('.step')].forEach((el, i) => {
+        el.classList.remove('active', 'done');
+        if (i < activeIndex) el.classList.add('done');
+        if (i === activeIndex) el.classList.add('active');
+      });
+    }
+
+    function setGuide(title, text) {
+      guideTitle.textContent = title;
+      guideText.textContent = text;
+    }
+
+    function log(text) {
+      if (!text) return;
+      const item = document.createElement('div');
+      item.className = 'log-item';
+      item.textContent = text;
+      logList.prepend(item);
+    }
+
+    function updateButtons() {
+      const p = state.phase;
+      rollBtn.disabled = !(state.started && p === PHASES.ROLL);
+      drawChallengeBtn.disabled = !(state.started && p === PHASES.CHALLENGE);
+      drawEventBtn.disabled = !(state.started && p === PHASES.EVENT);
+      successBtn.disabled = !(state.started && p === PHASES.RESULT);
+      failBtn.disabled = !(state.started && p === PHASES.RESULT);
+      drawPunishmentBtn.disabled = !(state.started && p === PHASES.PUNISHMENT);
+      nextRoundBtn.disabled = !(state.started && p === PHASES.NEXT);
+      manualTriggerBtn.disabled = !state.started;
+    }
+
+    function updateProgress() {
+      const combined = getCombinedScore();
+      const meterPercent = Math.min((combined / 9) * 100, 100);
+      meterLabel.textContent = `${combined} / 9`;
+      meterBar.style.width = `${meterPercent}%`;
+
+      const progress = state.totalRounds ? Math.round(((state.currentRound - 1 + (state.phase !== PHASES.ROLL && state.phase !== PHASES.IDLE ? 0.6 : 0)) / state.totalRounds) * 100) : 0;
+      const safeProgress = Math.max(0, Math.min(100, progress));
+      progressLabel.textContent = `${safeProgress}%`;
+      progressBar.style.width = `${safeProgress}%`;
+
+      [...triggerList.querySelectorAll('.trigger-item')].forEach(item => {
+        const trigger = Number(item.dataset.trigger);
+        item.classList.toggle('active', combined >= trigger);
+      });
+    }
+
+    function checkMilestones() {
+      const combined = getCombinedScore();
+      [3, 6, 9].forEach(mark => {
+        if (combined >= mark && !state.triggeredMilestones.includes(mark)) {
+          state.triggeredMilestones.push(mark);
+          const text = STAGE_TRIGGER_TEXTS[mark] || `已触发 ${mark} 点阶段效果`;
+          rewardText.textContent = text;
+          log(`阶段触发：累计值达到 ${mark} 点。${text}`);
+        }
+      });
+    }
+
+    function updateStatus() {
+      playerAName.textContent = state.players.A.name;
+      playerBName.textContent = state.players.B.name;
+      scoreAEl.textContent = state.players.A.score;
+      scoreBEl.textContent = state.players.B.score;
+      roundDisplay.textContent = `${state.currentRound} / ${state.totalRounds}`;
+      phaseDisplay.textContent = state.phase;
+      leaderDisplay.textContent = state.leader ? state.players[state.leader].name : '待定';
+      leaderBadge.textContent = `主导者：${state.leader ? state.players[state.leader].name : '待定'}`;
+      safeWordDisplay.textContent = state.safeWord;
+      themePreview.textContent = `主题：${state.theme}`;
+      updateButtons();
+      updateProgress();
+    }
+
+    function resetBoardTexts() {
+      diceA.textContent = '-';
+      diceB.textContent = '-';
+      challengeText.textContent = '【待抽取】这里会显示你稍后填入的挑战卡内容。';
+      eventText.textContent = '【待抽取】这里会显示你稍后填入的特殊事件内容。';
+      punishmentText.textContent = '【若失败后抽取】这里会显示你稍后填入的惩罚卡内容。';
+      rewardText.textContent = '完成挑战成功后，这里会显示奖励提示。达到关键节点时，也会在这里提醒触发内容。';
+      roundResultText.textContent = '还没有进入结果判定。完成挑战与特殊事件后，在这里点击成功或失败即可。';
+      extraTriggerBox.textContent = '当完成第 3 回合和第 6 回合时，系统会自动在这里抽取一条额外提示，并写入日志。';
+    }
+
+    function startGame() {
+      state = createInitialState();
+      state.started = true;
+      state.players.A.name = (playerAInput.value || '玩家A').trim();
+      state.players.B.name = (playerBInput.value || '玩家B').trim();
+      state.totalRounds = Math.max(1, Math.min(20, Number(roundCountInput.value) || 7));
+      state.safeWord = (safeWordInput.value || '暂停').trim();
+      state.theme = (themeNameInput.value || '甜蜜互动夜').trim();
+      state.currentRound = 1;
+      state.phase = PHASES.ROLL;
+
+      setStep(0);
+      setGuide('第 1 步：请先掷骰决定本轮主导者', '点击“掷骰子”。点数更高的一方成为本轮主导者；若平局，系统会自动提醒重新掷骰。');
+      resetBoardTexts();
+      logList.innerHTML = '';
+      log(`游戏开始：主题为“${state.theme}”。总回合数 ${state.totalRounds}，安全词为“${state.safeWord}”。`);
+      updateStatus();
+    }
+
+    function resetProgress() {
+      state = createInitialState();
+      setStep(-1);
+      setGuide('请先点击“开始游戏”', '游戏开始后，页面会逐步告诉玩家下一步该做什么，不需要再翻规则。');
+      resetBoardTexts();
+      playerAName.textContent = '玩家A';
+      playerBName.textContent = '玩家B';
+      roundDisplay.textContent = '0 / 0';
+      phaseDisplay.textContent = '未开始';
+      leaderDisplay.textContent = '待定';
+      leaderBadge.textContent = '主导者：待定';
+      safeWordDisplay.textContent = safeWordInput.value || '暂停';
+      themePreview.textContent = `主题：${themeNameInput.value || '甜蜜互动夜'}`;
+      scoreAEl.textContent = '0';
+      scoreBEl.textContent = '0';
+      meterLabel.textContent = '0 / 9';
+      meterBar.style.width = '0%';
+      progressLabel.textContent = '0%';
+      progressBar.style.width = '0%';
+      [...triggerList.querySelectorAll('.trigger-item')].forEach(item => item.classList.remove('active'));
+      logList.innerHTML = '<div class="log-item">已重置当前进度。可以重新设置后再开始。</div>';
+      updateButtons();
+    }
+
+    function rollDice() {
+      if (state.phase !== PHASES.ROLL) return;
+
+      const a = randomInt(1, 6);
+      const b = randomInt(1, 6);
+      state.dice.A = a;
+      state.dice.B = b;
+      diceA.textContent = a;
+      diceB.textContent = b;
+
+      if (a === b) {
+        state.leader = null;
+        leaderBadge.textContent = '主导者：平局，请重掷';
+        leaderDisplay.textContent = '平局';
+        setGuide('本轮平局，请再次掷骰', '两位玩家点数相同。请再次点击“掷骰子”，直到分出本轮主导者。');
+        log(`第 ${state.currentRound} 回合掷骰结果：${state.players.A.name}=${a}，${state.players.B.name}=${b}。平局，重新掷骰。`);
+        return;
+      }
+
+      state.leader = a > b ? 'A' : 'B';
+      state.phase = PHASES.CHALLENGE;
+      setStep(1);
+      setGuide('第 2 步：请抽取挑战卡', `本轮主导者是 ${state.players[state.leader].name}。现在点击“抽挑战卡”，页面会显示本轮挑战内容。`);
+      log(`第 ${state.currentRound} 回合掷骰结果：${state.players.A.name}=${a}，${state.players.B.name}=${b}。主导者为 ${state.players[state.leader].name}。`);
+      updateStatus();
+    }
+
+    function drawChallenge() {
+      if (state.phase !== PHASES.CHALLENGE) return;
+      const card = pickUnique(CHALLENGE_CARDS, state.usedChallenges);
+      state.lastChallenge = card;
+      challengeText.textContent = card;
+      state.phase = PHASES.EVENT;
+      setStep(2);
+      setGuide('第 3 步：请抽取特殊事件', '挑战内容已经出现。完成或阅读完挑战后，点击“抽特殊事件”，叠加本轮变化。');
+      log(`第 ${state.currentRound} 回合抽到挑战卡：${card}`);
+      updateStatus();
+    }
+
+    function drawEvent() {
+      if (state.phase !== PHASES.EVENT) return;
+      const card = pickUnique(EVENT_CARDS, state.usedEvents);
+      state.lastEvent = card;
+      eventText.textContent = card;
+      state.phase = PHASES.RESULT;
+      setStep(3);
+      setGuide('第 4 步：请判定本轮结果', '挑战与事件都已确定。现在根据实际完成情况，点击“挑战成功”或“挑战失败”。');
+      roundResultText.textContent = '请在下方选择本轮是成功还是失败。若失败，系统会继续引导你抽取惩罚卡。';
+      log(`第 ${state.currentRound} 回合抽到特殊事件：${card}`);
+      updateStatus();
+    }
+
+    function handleSuccess() {
+      if (state.phase !== PHASES.RESULT) return;
+      state.players.A.score += 1;
+      state.players.B.score += 1;
+      const reward = pickUnique(REWARD_TEXTS, []);
+      rewardText.textContent = reward;
+      roundResultText.textContent = `本轮判定：挑战成功。${state.players.A.name} 与 ${state.players.B.name} 各 +1。`;
+      state.phase = PHASES.NEXT;
+      setStep(4);
+      setGuide('第 5 步：准备进入下一回合', '本轮已完成。点击“下一回合”，系统会自动进入下一轮掷骰阶段；若已到最终回合，则会结束游戏。');
+      log(`第 ${state.currentRound} 回合结果：成功。双方各 +1。奖励提示：${reward}`);
+      checkMilestones();
+      handleExtraRoundTrigger();
+      updateStatus();
+    }
+
+    function handleFail() {
+      if (state.phase !== PHASES.RESULT) return;
+      if (state.leader) state.players[state.leader].score += 1;
+      roundResultText.textContent = `本轮判定：挑战失败。主导者 ${state.players[state.leader].name} +1。请继续抽取惩罚卡。`;
+      state.phase = PHASES.PUNISHMENT;
+      setGuide('补充步骤：请抽取惩罚卡', '由于本轮失败，请点击“抽惩罚卡”，系统会显示本轮对应的惩罚内容。');
+      log(`第 ${state.currentRound} 回合结果：失败。主导者 ${state.players[state.leader].name} +1。等待抽取惩罚卡。`);
+      checkMilestones();
+      updateStatus();
+    }
+
+    function drawPunishment() {
+      if (state.phase !== PHASES.PUNISHMENT) return;
+      const card = pickUnique(PUNISHMENT_CARDS, state.usedPunishments);
+      state.lastPunishment = card;
+      punishmentText.textContent = card;
+      rewardText.textContent = '本轮为失败结果，惩罚卡已抽出。执行完成后，可进入下一回合。';
+      state.phase = PHASES.NEXT;
+      setStep(4);
+      setGuide('第 5 步：准备进入下一回合', '惩罚内容已经出现。完成后点击“下一回合”，系统会自动切到新一轮。');
+      log(`第 ${state.currentRound} 回合抽到惩罚卡：${card}`);
+      handleExtraRoundTrigger();
+      updateStatus();
+    }
+
+    function handleExtraRoundTrigger() {
+      if (state.currentRound === 3 || state.currentRound === 6) {
+        const extra = pickUnique(EXTRA_ROUND_TRIGGERS, []);
+        extraTriggerBox.textContent = `第 ${state.currentRound} 回合额外触发：${extra}`;
+        log(`额外触发：第 ${state.currentRound} 回合结束后，触发额外内容：${extra}`);
+      }
+    }
+
+    function nextRound() {
+      if (state.phase !== PHASES.NEXT) return;
+      if (state.currentRound >= state.totalRounds) {
+        state.phase = '游戏结束';
+        setGuide('游戏已结束', '所有回合已完成。你可以查看日志回顾整场流程，或点击“重置当前进度”重新开始。');
+        log('游戏结束：已完成全部设定回合。');
+        updateStatus();
+        updateButtons();
+        return;
+      }
+
+      state.currentRound += 1;
+      state.phase = PHASES.ROLL;
+      state.leader = null;
+      state.dice.A = null;
+      state.dice.B = null;
+      state.lastChallenge = null;
+      state.lastEvent = null;
+      state.lastPunishment = null;
+      diceA.textContent = '-';
+      diceB.textContent = '-';
+      challengeText.textContent = '【待抽取】这里会显示你稍后填入的挑战卡内容。';
+      eventText.textContent = '【待抽取】这里会显示你稍后填入的特殊事件内容。';
+      punishmentText.textContent = '【若失败后抽取】这里会显示你稍后填入的惩罚卡内容。';
+      roundResultText.textContent = '新一轮已开始，请先掷骰决定主导者。';
+      rewardText.textContent = '完成挑战成功后，这里会显示奖励提示。达到关键节点时，也会在这里提醒触发内容。';
+      setStep(0);
+      setGuide(`第 ${state.currentRound} 回合：请先掷骰`, '点击“掷骰子”，系统会继续按照固定顺序引导你完成这一轮。');
+      log(`进入第 ${state.currentRound} 回合。`);
+      updateStatus();
+    }
+
+    function showCurrentTriggers() {
+      const combined = getCombinedScore();
+      let content = [`当前累计值：${combined}`];
+      [3, 6, 9].forEach(mark => {
+        if (combined >= mark) {
+          content.push(`已触发 ${mark} 点：${STAGE_TRIGGER_TEXTS[mark] || '【待填写】'}`);
+        }
+      });
+      rewardText.textContent = content.join('；');
+    }
+
+    startBtn.addEventListener('click', startGame);
+    resetBtn.addEventListener('click', resetProgress);
+    rollBtn.addEventListener('click', rollDice);
+    drawChallengeBtn.addEventListener('click', drawChallenge);
+    drawEventBtn.addEventListener('click', drawEvent);
+    successBtn.addEventListener('click', handleSuccess);
+    failBtn.addEventListener('click', handleFail);
+    drawPunishmentBtn.addEventListener('click', drawPunishment);
+    nextRoundBtn.addEventListener('click', nextRound);
+    manualTriggerBtn.addEventListener('click', showCurrentTriggers);
+
+    safeWordInput.addEventListener('input', () => {
+      if (!state.started) safeWordDisplay.textContent = safeWordInput.value || '暂停';
+    });
+
+    themeNameInput.addEventListener('input', () => {
+      if (!state.started) themePreview.textContent = `主题：${themeNameInput.value || '甜蜜互动夜'}`;
+    });
+
+    resetProgress();
+  </script>
+</body>
+</html>
